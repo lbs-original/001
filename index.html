@@ -108,21 +108,6 @@
       gap: 0.6rem;
     }
 
-    .nav-logo-img {
-      height: 38px;
-      width: auto;
-      filter: brightness(0.7) saturate(0.3);
-      transition: filter 0.4s ease, height 0.4s ease;
-    }
-
-    .nav-logo-img:hover {
-      filter: brightness(0.85) saturate(0.6);
-    }
-
-    .nav.scrolled .nav-logo-img {
-      height: 32px;
-    }
-
     /* ═══════════════════════════════════════════
        HERO
     ═══════════════════════════════════════════ */
@@ -394,7 +379,30 @@
 
     /* — About block — */
     .about-block {
-      max-width: 700px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .about-logo-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .about-logo {
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      filter: brightness(0.75) saturate(0.35);
+      opacity: 0.7;
+      transition: filter 0.5s ease, opacity 0.5s ease;
+    }
+
+    .about-logo:hover {
+      filter: brightness(0.9) saturate(0.6);
+      opacity: 0.9;
     }
 
     .about-text-side .label {
@@ -793,7 +801,7 @@
       .flow-section { padding: 4rem 1.5rem; }
       .stats-row { grid-template-columns: repeat(2, 1fr); padding: 3rem 1.5rem; }
       .about-block { grid-template-columns: 1fr; gap: 2.5rem; }
-      .about-visual { height: 300px; }
+      .about-logo { max-width: 160px; }
       .services-grid { grid-template-columns: 1fr; }
       .diff-grid { grid-template-columns: 1fr; gap: 2.5rem; }
       .testimonials-track { grid-template-columns: 1fr; }
@@ -814,7 +822,7 @@
 
   <!-- ════════ NAV ════════ -->
   <nav class="nav" id="nav">
-    <a href="#" class="nav-logo"><img src="logo.jpg" alt="Acertik" class="nav-logo-img"></a>
+    <a href="#" class="nav-logo">Acertik</a>
   </nav>
 
   <!-- ════════ HERO ════════ -->
@@ -865,6 +873,9 @@
           <span class="label">Quem somos</span>
           <h2>Parceiros estratégicos do seu crescimento</h2>
           <p>A Acertik nasceu da convicção de que toda empresa, independente do porte, merece acesso a consultoria de alto nível. Unimos expertise técnica com uma abordagem personalizada para cada desafio de negócio.</p>
+        </div>
+        <div class="about-logo-side">
+          <img src="logo.png" alt="Acertik" class="about-logo">
         </div>
       </div>
     </div>
