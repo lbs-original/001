@@ -1,0 +1,8 @@
+# Links para ignorar na verificacao
+# Adicione URLs que devem ser excluidas da verificacao de links
+
+# Email links
+mailto:*
+
+# Localhost / anchors
+http://localhost*

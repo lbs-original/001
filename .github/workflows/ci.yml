@@ -1,0 +1,104 @@
+name: CI - Validacao e Qualidade
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ─────────────────────────────────────────────
+  # Validacao HTML
+  # ─────────────────────────────────────────────
+  html-validate:
+    name: Validar HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar html-validate
+        run: npm install -g html-validate
+
+      - name: Validar arquivos HTML
+        run: html-validate "**/*.html"
+
+  # ─────────────────────────────────────────────
+  # Verificacao de links
+  # ─────────────────────────────────────────────
+  link-check:
+    name: Verificar Links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar links quebrados
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress "**/*.html"
+          fail: true
+
+  # ─────────────────────────────────────────────
+  # Auditoria Lighthouse (performance, acessibilidade, SEO)
+  # ─────────────────────────────────────────────
+  lighthouse:
+    name: Auditoria Lighthouse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Lighthouse CI
+        run: npm install -g @lhci/cli
+
+      - name: Executar auditoria Lighthouse
+        run: |
+          lhci autorun \
+            --collect.staticDistDir=. \
+            --collect.url=http://localhost/index.html \
+            --assert.preset=lighthouse:recommended \
+            --assert.assertions.categories:performance=off \
+            --assert.assertions.categories:accessibility=warn \
+            --assert.assertions.categories:best-practices=warn \
+            --assert.assertions.categories:seo=warn \
+            --upload.target=temporary-public-storage
+
+  # ─────────────────────────────────────────────
+  # Otimizacao de imagens (verificacao)
+  # ─────────────────────────────────────────────
+  image-check:
+    name: Verificar Imagens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar tamanho de imagens
+        run: |
+          echo "=== Verificacao de tamanho de imagens ==="
+          MAX_SIZE_KB=500
+          FAILED=0
+          for img in $(find . -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.gif" -o -name "*.webp" \) -not -path "./.git/*"); do
+            SIZE_KB=$(du -k "$img" | cut -f1)
+            if [ "$SIZE_KB" -gt "$MAX_SIZE_KB" ]; then
+              echo "AVISO: $img tem ${SIZE_KB}KB (limite: ${MAX_SIZE_KB}KB)"
+              FAILED=1
+            else
+              echo "OK: $img (${SIZE_KB}KB)"
+            fi
+          done
+          if [ "$FAILED" -eq 1 ]; then
+            echo ""
+            echo "Algumas imagens excedem o limite de ${MAX_SIZE_KB}KB."
+            echo "Considere otimiza-las antes do deploy."
+          fi
